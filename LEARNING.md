@@ -12,3 +12,11 @@
 - **Vitest** -- Test runner used by NestJS 12 (replaces Jest). Faster, uses native ESM. Like PHPUnit for PHP.
 - **ESM (ES Modules)** -- JavaScript module system using `import`/`export`. NestJS 12 defaults to ESM (`"type": "module"` in package.json), requiring `.js` extensions in imports.
 - **OxLint** -- Fast linter used by NestJS 12 (replaces ESLint). Like PHP-CS-Fixer or Pint for PHP.
+
+## Step 2: Environment Config
+
+- **`@nestjs/config` / `ConfigModule`** -- Loads `.env` files and provides a `ConfigService` you can inject anywhere. Like Laravel's `config()` helper + `env()` function.
+- **`forRoot()` pattern** -- A static method on a module that returns a configured dynamic module. Like calling a Service Provider's `register()` with options. Many NestJS modules use this: `ConfigModule.forRoot()`, `JwtModule.forRoot()`, `ThrottlerModule.forRoot()`.
+- **`isGlobal: true`** -- Makes a module available in every other module without explicit imports. Like a Laravel singleton that's always resolved from the container.
+- **`ConfigService`** -- Injectable service to read env values: `configService.get<number>('PORT')`. Like `config('app.port')` in Laravel. Type-safe with generics.
+- **Joi** -- Schema validation library. Here we use it to validate `.env` values at boot time. If `DATABASE_URL` is missing, the app crashes immediately instead of failing later at runtime. No direct Laravel equivalent (Laravel validates requests, not env).

@@ -28,3 +28,4 @@ prisma/*.db
 # Logs
 *.log
 npm-debug.log*
+.neon
