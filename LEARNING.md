@@ -65,3 +65,12 @@
 - **Swagger CLI plugin** -- Configured in `nest-cli.json`. Reads DTO property types and `class-validator` decorators automatically, so you don't need `@ApiProperty()` on every field. `introspectComments: true` turns JSDoc comments into descriptions.
 - **`@ApiTags('Auth')`** -- Groups endpoints under a section in the Swagger UI. Like organizing routes in a Postman collection.
 - **`@ApiBearerAuth()`** -- Marks an endpoint as requiring JWT auth in Swagger. Adds a lock icon and sends the token from the "Authorize" button.
+
+## Step 7: Categories CRUD
+
+- **Resource controller** -- A controller with `@Post()`, `@Get()`, `@Get(':id')`, `@Patch(':id')`, `@Delete(':id')`. Exactly like `Route::resource('categories', CategoryController::class)` in Laravel.
+- **`@Param('id', ParseIntPipe)`** -- Extracts a route parameter and validates/converts it. `ParseIntPipe` converts string `"5"` to number `5`, returns 400 if invalid. Like Laravel's implicit model binding type safety.
+- **`ParseIntPipe`** -- A built-in Pipe that transforms and validates. Pipes run between Guards and the controller method. Like Laravel's route parameter casting.
+- **`PartialType(CreateCategoryDto)`** -- From `@nestjs/swagger`. Creates a new class where all fields are optional. Used for PATCH/update DTOs. Like a Laravel Form Request where every rule has `'sometimes'`.
+- **Ownership pattern** -- Every service method takes `userId` and filters queries by it. If a resource doesn't exist or belongs to another user, return 404 (never 403, to avoid leaking existence). Like a Laravel Policy that checks `$user->id === $model->user_id`.
+- **Class-level decorators** -- `@UseGuards(JwtAuthGuard)` and `@ApiBearerAuth()` on the class apply to ALL methods. Like `Route::middleware('auth:sanctum')->group(...)` wrapping all resource routes.
