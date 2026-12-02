@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { envValidationSchema } from './config/env.validation.js';
@@ -16,6 +18,19 @@ import { StatsModule } from './stats/stats.module.js';
       isGlobal: true,
       validationSchema: envValidationSchema,
     }),
+
+    /**
+     * ThrottlerModule — rate limiting.
+     * 60 requests per 60 seconds per IP.
+     * Like Route::middleware('throttle:60,1') in Laravel.
+     *
+     * Combined with APP_GUARD below, it applies globally to all routes.
+     * Like adding throttle middleware to the 'api' middleware group.
+     */
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60000, limit: 60 }],
+    }),
+
     PrismaModule,
     AuthModule,
     CategoriesModule,
@@ -24,6 +39,18 @@ import { StatsModule } from './stats/stats.module.js';
     StatsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+
+    /**
+     * APP_GUARD registers a guard globally (every route, every module).
+     * Like adding middleware to the global $middleware array in Laravel's
+     * app/Http/Kernel.php.
+     */
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

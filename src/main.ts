@@ -2,10 +2,32 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const configService = app.get(ConfigService);
+
+  /**
+   * Helmet — sets security-related HTTP headers (X-Content-Type-Options,
+   * Strict-Transport-Security, X-Frame-Options, etc.).
+   * Like Laravel's \Illuminate\Http\Middleware\SetCacheHeaders
+   * and secure-headers middleware combined.
+   */
+  app.use(helmet());
+
+  /**
+   * CORS — controls which origins can call the API from a browser.
+   * Like Laravel's config/cors.php.
+   * We read the allowed origin from .env so it's easy to change per environment.
+   */
+  app.enableCors({
+    origin: configService.get<string>('CORS_ORIGIN', 'http://localhost:4200'),
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
 
   // Global ValidationPipe
   app.useGlobalPipes(
@@ -17,19 +39,16 @@ async function bootstrap() {
   );
 
   // Swagger / OpenAPI documentation at /docs
-  // Like Laravel Scramble or L5-Swagger — auto-generates interactive API docs.
-  // DocumentBuilder configures the doc metadata (title, version, auth scheme).
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Finance API')
     .setDescription('REST API for personal finance tracking')
     .setVersion('1.0')
-    .addBearerAuth() // Adds the "Authorize" button for JWT tokens
+    .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('docs', app, document);
 
-  const configService = app.get(ConfigService);
   const port = configService.get<number>('PORT', 3000);
 
   await app.listen(port);

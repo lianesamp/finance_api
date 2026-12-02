@@ -100,3 +100,11 @@
 - **`prisma.transaction.aggregate()`** -- Runs aggregate functions (sum, avg, count, min, max) on a filtered set. Like `Transaction::where(...)->sum('amount')`.
 - **`prisma.$queryRaw`** -- Executes raw SQL when Prisma's query builder can't express the query (e.g., `to_char()` for date formatting, conditional `SUM` with `CASE WHEN`). Like `DB::select()` in Laravel. Returns typed results with the `Prisma.sql` tagged template.
 - **`Prisma.sql` tagged template** -- Safe parameterized queries: `` Prisma.sql`SELECT ... WHERE user_id = ${userId}` `` prevents SQL injection. Like Laravel's `DB::select('... WHERE user_id = ?', [$userId])`.
+
+## Step 11: Security (Helmet, CORS, Throttler)
+
+- **`helmet`** -- Express middleware that sets security HTTP headers (X-Content-Type-Options, Strict-Transport-Security, X-Frame-Options, etc.). Called with `app.use(helmet())` in `main.ts`. Like Laravel's `\Illuminate\Http\Middleware\SecurityHeaders` or the `secure-headers` package.
+- **`app.enableCors()`** -- Configures Cross-Origin Resource Sharing. Controls which browser origins can call the API. `origin` reads from `.env` so it's different per environment. Like `config/cors.php` in Laravel.
+- **`@nestjs/throttler` / `ThrottlerModule`** -- Rate limiting. `ttl: 60000, limit: 60` = 60 requests per 60 seconds per IP. Like `Route::middleware('throttle:60,1')` in Laravel.
+- **`APP_GUARD`** -- A special NestJS token that registers a guard globally for every route. `{ provide: APP_GUARD, useClass: ThrottlerGuard }` applies rate limiting everywhere. Like adding `throttle` to the `$middleware` array in `app/Http/Kernel.php`.
+- **NestJS request lifecycle** -- The order: Middleware → Guards → Interceptors → Pipes → Controller → Interceptors → Exception Filters. Helmet runs as middleware (first), ThrottlerGuard as a guard (second), ValidationPipe as a pipe (fourth). Like Laravel's middleware stack + Form Request + exception handler, but more explicit layers.
