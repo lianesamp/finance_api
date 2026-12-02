@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { TransactionsModule } from './transactions/transactions.module.js';
 import { BudgetsModule } from './budgets/budgets.module.js';
+import { StatsModule } from './stats/stats.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { BudgetsModule } from './budgets/budgets.module.js';
     CategoriesModule,
     TransactionsModule,
     BudgetsModule,
+    StatsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

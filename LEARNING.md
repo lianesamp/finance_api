@@ -92,3 +92,11 @@
 - **`ConflictException` (409)** -- HTTP 409 means the request conflicts with existing data. Clearer than a generic 400 for duplicate-entry errors. Like `abort(409, '...')`.
 - **Route order matters** -- `GET /budgets/status` must be defined BEFORE `GET /budgets/:id`, otherwise NestJS matches "status" as an `:id` parameter. Like Laravel where specific routes come before wildcard `{id}` routes.
 - **`groupBy` + map merge** -- The budget status query uses Prisma `groupBy` to get spending per category, then merges with budget limits in JS. Like using `selectRaw('SUM(amount)')` + `groupBy('category_id')` in Eloquent, then zipping with the budget records.
+
+## Step 10: Stats Endpoints
+
+- **Read-only module** -- Not every module needs CRUD. The `StatsModule` has only `GET` endpoints with aggregation queries. Like a Laravel controller with only `index()` and `show()` — no model, no store/update/delete.
+- **`prisma.transaction.groupBy()`** -- Groups rows and applies aggregation functions (`_sum`). Used to total income vs expenses. Like `Transaction::selectRaw('type, SUM(amount)')->groupBy('type')->get()` in Eloquent.
+- **`prisma.transaction.aggregate()`** -- Runs aggregate functions (sum, avg, count, min, max) on a filtered set. Like `Transaction::where(...)->sum('amount')`.
+- **`prisma.$queryRaw`** -- Executes raw SQL when Prisma's query builder can't express the query (e.g., `to_char()` for date formatting, conditional `SUM` with `CASE WHEN`). Like `DB::select()` in Laravel. Returns typed results with the `Prisma.sql` tagged template.
+- **`Prisma.sql` tagged template** -- Safe parameterized queries: `` Prisma.sql`SELECT ... WHERE user_id = ${userId}` `` prevents SQL injection. Like Laravel's `DB::select('... WHERE user_id = ?', [$userId])`.
