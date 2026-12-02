@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -64,6 +65,18 @@ export class AuthService {
     }
 
     return this.signToken(user.id, user.email);
+  }
+
+  async getMe(userId: number) {
+    const user = await this.usersService.findById(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Return user WITHOUT passwordHash.
+    // Like Eloquent's $hidden = ['password'] — but explicit per query.
+    const { passwordHash, ...profile } = user;
+    return profile;
   }
 
   private async signToken(userId: number, email: string) {

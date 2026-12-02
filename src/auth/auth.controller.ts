@@ -1,14 +1,20 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 /**
  * AuthController handles /auth/* routes.
- *
- * Laravel equivalent:
- *   Route::post('/auth/register', [AuthController::class, 'register']);
- *   Route::post('/auth/login', [AuthController::class, 'login']);
  *
  * @Controller('auth') sets the route prefix — like Route::prefix('auth').
  * @Post('register') maps to POST /auth/register.
@@ -27,9 +33,25 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
-  @HttpCode(HttpStatus.OK) // Login returns 200, not 201
+  @HttpCode(HttpStatus.OK)
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  /**
+   * GET /auth/me — returns the authenticated user's profile.
+   *
+   * @UseGuards(JwtAuthGuard) = ->middleware('auth:sanctum')
+   * @CurrentUser()           = $request->user()
+   *
+   * The guard runs first: if no valid JWT, returns 401.
+   * If valid, Passport attaches { userId, email } to the request,
+   * and @CurrentUser() extracts it into the method parameter.
+   */
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  getMe(@CurrentUser() user: { userId: number; email: string }) {
+    return this.authService.getMe(user.userId);
   }
 }

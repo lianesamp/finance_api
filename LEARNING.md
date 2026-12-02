@@ -46,3 +46,13 @@
 - **`ConflictException` / `UnauthorizedException`** -- Built-in NestJS exceptions that map to HTTP 409/401. Like `abort(409, 'Email taken')` or `abort(401, 'Invalid credentials')`.
 - **`JwtModule.registerAsync()`** -- Configures JWT using a factory function that receives `ConfigService`. The "async" variant lets you inject dependencies. Like reading `config('jwt.secret')` in `config/auth.php`.
 - **argon2** -- Password hashing algorithm (Argon2id variant). More secure than bcrypt, winner of the Password Hashing Competition. `argon2.hash()` = `Hash::make()`, `argon2.verify()` = `Hash::check()`.
+
+## Step 5: JWT Guard + /auth/me
+
+- **Guard** -- Runs before a controller method and decides whether the request is allowed. `@UseGuards(JwtAuthGuard)` = `->middleware('auth:sanctum')`. Returns true (proceed) or throws 401. Guards are for authorization; middleware is more general.
+- **Passport Strategy** -- Tells Passport HOW to validate credentials. `JwtStrategy` extracts the Bearer token, verifies the signature, and attaches user data to the request. Like configuring a guard driver in `config/auth.php`.
+- **`PassportStrategy(Strategy, 'jwt')`** -- Registers the strategy with name `'jwt'`. The name is referenced in `AuthGuard('jwt')`. Like naming a guard driver so you can use `auth('api')`.
+- **`validate()` method** -- Called after the JWT is verified. Its return value becomes `request.user`. Like what Sanctum attaches to `$request->user()`.
+- **Custom Parameter Decorator** -- `createParamDecorator()` lets you define `@CurrentUser()` to extract `request.user` cleanly. Like `auth()->user()` or `$request->user()` in Laravel. Avoids `@Req()` boilerplate.
+- **`ExecutionContext`** -- NestJS abstraction over the HTTP request. Guards and decorators use `ctx.switchToHttp().getRequest()` to access the Express request. No direct Laravel equivalent; it's internal plumbing.
+- **Field exclusion** -- `const { passwordHash, ...profile } = user` uses destructuring to omit sensitive fields. Like Eloquent's `$hidden = ['password']`, but explicit per query instead of globally on the model.
