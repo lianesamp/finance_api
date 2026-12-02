@@ -85,3 +85,10 @@
 - **`prisma.$transaction([...])"`** -- Runs multiple queries in a single DB transaction. Used here to run count + findMany in parallel. Like `DB::transaction()` in Laravel.
 - **Pagination pattern** -- `skip: (page - 1) * limit, take: limit` with a `meta` object in the response. Like `->paginate()` but manual. Returns `{ data, meta: { total, page, limit, lastPage } }`.
 - **Cross-resource validation** -- When creating a transaction, verify the `categoryId` belongs to the current user. Prevents referencing another user's category.
+
+## Step 9: Budgets CRUD
+
+- **Prisma error `P2002`** -- Unique constraint violation. Thrown when inserting a duplicate `(categoryId, month)` budget. We catch `PrismaClientKnownRequestError` with code `P2002` and throw `ConflictException` (409). Like catching `QueryException` with SQLSTATE `23505` in Laravel.
+- **`ConflictException` (409)** -- HTTP 409 means the request conflicts with existing data. Clearer than a generic 400 for duplicate-entry errors. Like `abort(409, '...')`.
+- **Route order matters** -- `GET /budgets/status` must be defined BEFORE `GET /budgets/:id`, otherwise NestJS matches "status" as an `:id` parameter. Like Laravel where specific routes come before wildcard `{id}` routes.
+- **`groupBy` + map merge** -- The budget status query uses Prisma `groupBy` to get spending per category, then merges with budget limits in JS. Like using `selectRaw('SUM(amount)')` + `groupBy('category_id')` in Eloquent, then zipping with the budget records.
