@@ -74,3 +74,14 @@
 - **`PartialType(CreateCategoryDto)`** -- From `@nestjs/swagger`. Creates a new class where all fields are optional. Used for PATCH/update DTOs. Like a Laravel Form Request where every rule has `'sometimes'`.
 - **Ownership pattern** -- Every service method takes `userId` and filters queries by it. If a resource doesn't exist or belongs to another user, return 404 (never 403, to avoid leaking existence). Like a Laravel Policy that checks `$user->id === $model->user_id`.
 - **Class-level decorators** -- `@UseGuards(JwtAuthGuard)` and `@ApiBearerAuth()` on the class apply to ALL methods. Like `Route::middleware('auth:sanctum')->group(...)` wrapping all resource routes.
+
+## Step 8: Transactions CRUD + Filters
+
+- **`@Query()` decorator** -- Reads query string parameters into a DTO. Like `$request->query()` in Laravel, but validated automatically by the global ValidationPipe.
+- **`@Type(() => Number)`** -- From `class-transformer`. Query params arrive as strings; this converts them to numbers before validation. Like `$casts` in Eloquent or `prepareForValidation()` in a Form Request.
+- **`@IsOptional()`** -- Marks a DTO field as optional. Only validates if present. Like `'sometimes'` in Laravel validation rules.
+- **Dynamic `where` building** -- Building a Prisma filter object conditionally: `if (month) where.date = { gte, lt }`. Like Eloquent's `->when($month, fn($q) => $q->whereBetween(...))`.
+- **`Prisma.TransactionWhereInput`** -- A generated TypeScript type for the `where` clause. Provides autocomplete for all filterable fields. No Eloquent equivalent — Eloquent uses dynamic method calls.
+- **`prisma.$transaction([...])"`** -- Runs multiple queries in a single DB transaction. Used here to run count + findMany in parallel. Like `DB::transaction()` in Laravel.
+- **Pagination pattern** -- `skip: (page - 1) * limit, take: limit` with a `meta` object in the response. Like `->paginate()` but manual. Returns `{ data, meta: { total, page, limit, lastPage } }`.
+- **Cross-resource validation** -- When creating a transaction, verify the `categoryId` belongs to the current user. Prevents referencing another user's category.
