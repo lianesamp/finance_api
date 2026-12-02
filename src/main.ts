@@ -1,17 +1,13 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Global ValidationPipe — validates EVERY incoming request body
-  // against its DTO decorators. Set once, works everywhere.
-  //
-  // whitelist: true  → strips unknown fields (like $request->validated())
-  // transform: true  → auto-converts types (string "5" → number 5)
-  // forbidNonWhitelisted: true → returns 400 if unknown fields are sent
+  // Global ValidationPipe
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -19,6 +15,19 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
+
+  // Swagger / OpenAPI documentation at /docs
+  // Like Laravel Scramble or L5-Swagger — auto-generates interactive API docs.
+  // DocumentBuilder configures the doc metadata (title, version, auth scheme).
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Finance API')
+    .setDescription('REST API for personal finance tracking')
+    .setVersion('1.0')
+    .addBearerAuth() // Adds the "Authorize" button for JWT tokens
+    .build();
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('docs', app, document);
 
   const configService = app.get(ConfigService);
   const port = configService.get<number>('PORT', 3000);

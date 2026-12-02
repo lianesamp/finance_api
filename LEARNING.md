@@ -56,3 +56,12 @@
 - **Custom Parameter Decorator** -- `createParamDecorator()` lets you define `@CurrentUser()` to extract `request.user` cleanly. Like `auth()->user()` or `$request->user()` in Laravel. Avoids `@Req()` boilerplate.
 - **`ExecutionContext`** -- NestJS abstraction over the HTTP request. Guards and decorators use `ctx.switchToHttp().getRequest()` to access the Express request. No direct Laravel equivalent; it's internal plumbing.
 - **Field exclusion** -- `const { passwordHash, ...profile } = user` uses destructuring to omit sensitive fields. Like Eloquent's `$hidden = ['password']`, but explicit per query instead of globally on the model.
+
+## Step 6: Swagger / OpenAPI
+
+- **`@nestjs/swagger`** -- Auto-generates interactive API docs from your controllers and DTOs. Like Laravel Scramble or L5-Swagger. Visit `/docs` to see and test all endpoints.
+- **`DocumentBuilder`** -- Fluent API to configure Swagger metadata (title, version, auth scheme). `addBearerAuth()` adds the "Authorize" button so you can paste a JWT and test protected endpoints.
+- **`SwaggerModule.setup('docs', app, document)`** -- Mounts the Swagger UI at `/docs`. The `document` is the OpenAPI spec generated from your code.
+- **Swagger CLI plugin** -- Configured in `nest-cli.json`. Reads DTO property types and `class-validator` decorators automatically, so you don't need `@ApiProperty()` on every field. `introspectComments: true` turns JSDoc comments into descriptions.
+- **`@ApiTags('Auth')`** -- Groups endpoints under a section in the Swagger UI. Like organizing routes in a Postman collection.
+- **`@ApiBearerAuth()`** -- Marks an endpoint as requiring JWT auth in Swagger. Adds a lock icon and sends the token from the "Authorize" button.

@@ -7,6 +7,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -14,16 +15,10 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 /**
- * AuthController handles /auth/* routes.
- *
- * @Controller('auth') sets the route prefix — like Route::prefix('auth').
- * @Post('register') maps to POST /auth/register.
- *
- * The DTO parameter (@Body() dto: RegisterDto) automatically triggers
- * validation via the global ValidationPipe. If validation fails,
- * NestJS returns 400 with error details — no try/catch needed.
- * Like a Form Request that auto-validates before the method runs.
+ * @ApiTags('Auth') groups all endpoints under "Auth" in the Swagger UI.
+ * Like organizing routes under a section in your API docs.
  */
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -40,15 +35,10 @@ export class AuthController {
   }
 
   /**
-   * GET /auth/me — returns the authenticated user's profile.
-   *
-   * @UseGuards(JwtAuthGuard) = ->middleware('auth:sanctum')
-   * @CurrentUser()           = $request->user()
-   *
-   * The guard runs first: if no valid JWT, returns 401.
-   * If valid, Passport attaches { userId, email } to the request,
-   * and @CurrentUser() extracts it into the method parameter.
+   * @ApiBearerAuth() tells Swagger this endpoint requires a JWT.
+   * It adds a lock icon and uses the token from the "Authorize" button.
    */
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @Get('me')
   getMe(@CurrentUser() user: { userId: number; email: string }) {
