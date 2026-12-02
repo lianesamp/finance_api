@@ -33,3 +33,16 @@
 - **`OnModuleInit` / `OnModuleDestroy`** -- NestJS lifecycle hooks. `onModuleInit` runs when the module loads (like `boot()` in a Service Provider). `onModuleDestroy` runs on shutdown (like a terminating middleware).
 - **Integer cents** -- Storing money as integers ($50.00 = 5000). Avoids floating-point rounding. The standard in fintech (Stripe, PayPal). Frontend divides by 100 for display.
 - **Pooled vs Unpooled connections** -- Pooled (PgBouncer) shares connections for app traffic. Unpooled (direct) is needed for migrations that use transactions. Like separate connections for `artisan migrate` vs app requests.
+
+## Step 4: Auth (Register + Login)
+
+- **DTO (Data Transfer Object)** -- A plain class with `class-validator` decorators that defines and validates request bodies. The NestJS equivalent of a Laravel Form Request. Each decorator (`@IsEmail()`, `@MinLength(8)`) is a validation rule.
+- **`class-validator`** -- Decorator-based validation library. `@IsEmail()` = `'email'` rule, `@MinLength(8)` = `'min:8'`, `@IsNotEmpty()` = `'required'`.
+- **`class-transformer`** -- Converts plain objects into class instances and handles type conversion. `whitelist: true` strips unknown fields (like `$request->validated()`).
+- **Global `ValidationPipe`** -- Set once in `main.ts`, validates every request body automatically against DTO decorators. Like having Form Request validation on every route without declaring it per-route.
+- **`whitelist` / `forbidNonWhitelisted`** -- `whitelist: true` silently strips unknown fields. `forbidNonWhitelisted: true` returns 400 if unknown fields are sent. Like `$request->validated()` but stricter.
+- **`@Body()` decorator** -- Extracts the request body and passes it to the method parameter. Like `$request->all()` or type-hinting a Form Request in a Laravel controller.
+- **`@HttpCode(HttpStatus.OK)`** -- Overrides the default status code. POST defaults to 201 in NestJS; login should return 200. Like `return response()->json($data, 200)`.
+- **`ConflictException` / `UnauthorizedException`** -- Built-in NestJS exceptions that map to HTTP 409/401. Like `abort(409, 'Email taken')` or `abort(401, 'Invalid credentials')`.
+- **`JwtModule.registerAsync()`** -- Configures JWT using a factory function that receives `ConfigService`. The "async" variant lets you inject dependencies. Like reading `config('jwt.secret')` in `config/auth.php`.
+- **argon2** -- Password hashing algorithm (Argon2id variant). More secure than bcrypt, winner of the Password Hashing Competition. `argon2.hash()` = `Hash::make()`, `argon2.verify()` = `Hash::check()`.
