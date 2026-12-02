@@ -1,0 +1,91 @@
+// Prisma schema — the single source of truth for the database.
+// Like combining all Laravel migration files + Eloquent models into one file.
+// Run `npx prisma migrate dev --name <name>` to generate SQL and apply it.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── User ────────────────────────────────────────────────────────────
+// Like: php artisan make:model User -m
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  passwordHash String        @map("password_hash")
+  name         String
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  // Relations (like Eloquent hasMany)
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@map("users") // Table name in DB (like Eloquent $table = 'users')
+}
+
+// ─── Category ────────────────────────────────────────────────────────
+model Category {
+  id    Int    @id @default(autoincrement())
+  userId Int   @map("user_id")
+  name  String
+  icon  String // Material icon name, e.g. "restaurant"
+  color String @db.Char(7) // Hex color, e.g. "#FF5722"
+
+  // Relations
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@map("categories")
+}
+
+// ─── Transaction ─────────────────────────────────────────────────────
+// amount is ALWAYS positive, stored in cents. type determines income/expense.
+// $50.00 = 5000 cents.
+model Transaction {
+  id          Int             @id @default(autoincrement())
+  userId      Int             @map("user_id")
+  categoryId  Int             @map("category_id")
+  description String
+  amount      Int             // Always positive, in cents
+  type        TransactionType
+  date        DateTime        @db.Date // YYYY-MM-DD, no time component
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@map("transactions")
+}
+
+// ─── Budget ──────────────────────────────────────────────────────────
+// One budget per category per month. limit is in cents.
+model Budget {
+  id         Int    @id @default(autoincrement())
+  userId     Int    @map("user_id")
+  categoryId Int    @map("category_id")
+  month      String @db.Char(7) // "YYYY-MM" format
+  limit      Int    // In cents, e.g. $500.00 = 50000
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id])
+
+  // Unique constraint: one budget per category per month
+  // Like Laravel: $table->unique(['category_id', 'month'])
+  @@unique([categoryId, month])
+  @@map("budgets")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────
+// Like Laravel: $table->enum('type', ['income', 'expense'])
+// But type-safe — Prisma generates a TypeScript enum you can import.
+enum TransactionType {
+  income
+  expense
+}

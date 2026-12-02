@@ -20,3 +20,16 @@
 - **`isGlobal: true`** -- Makes a module available in every other module without explicit imports. Like a Laravel singleton that's always resolved from the container.
 - **`ConfigService`** -- Injectable service to read env values: `configService.get<number>('PORT')`. Like `config('app.port')` in Laravel. Type-safe with generics.
 - **Joi** -- Schema validation library. Here we use it to validate `.env` values at boot time. If `DATABASE_URL` is missing, the app crashes immediately instead of failing later at runtime. No direct Laravel equivalent (Laravel validates requests, not env).
+
+## Step 3: Prisma ORM
+
+- **Prisma** -- A type-safe ORM for Node.js. Unlike Eloquent (Active Record), Prisma uses a schema-first approach: you define models in `schema.prisma`, and Prisma generates a typed client. No model classes — you call `prisma.user.create()` instead of `User::create()`.
+- **`schema.prisma`** -- Single file defining all models, relations, and enums. Like combining all Laravel migration files + Eloquent model definitions into one file.
+- **`prisma migrate dev`** -- Generates SQL from schema changes and applies it. Like `php artisan migrate`. Creates a `migrations/` folder with timestamped SQL files.
+- **`prisma generate`** -- Regenerates the TypeScript client from the schema. Run after every schema change. Like rebuilding Eloquent models from migrations.
+- **`@map()` / `@@map()`** -- Maps TypeScript camelCase names to snake_case DB columns/tables. Like Eloquent's `$table` property or custom column names.
+- **`PrismaService`** -- An `@Injectable()` wrapper around `PrismaClient` so NestJS can inject it. Like a singleton DB connection in Laravel's service container.
+- **`@Global()` decorator** -- Makes a module's exports available everywhere without importing it. Like `DB::` facade being globally available in Laravel.
+- **`OnModuleInit` / `OnModuleDestroy`** -- NestJS lifecycle hooks. `onModuleInit` runs when the module loads (like `boot()` in a Service Provider). `onModuleDestroy` runs on shutdown (like a terminating middleware).
+- **Integer cents** -- Storing money as integers ($50.00 = 5000). Avoids floating-point rounding. The standard in fintech (Stripe, PayPal). Frontend divides by 100 for display.
+- **Pooled vs Unpooled connections** -- Pooled (PgBouncer) shares connections for app traffic. Unpooled (direct) is needed for migrations that use transactions. Like separate connections for `artisan migrate` vs app requests.
