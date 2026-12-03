@@ -129,3 +129,11 @@
 - **`app.useGlobalPipes()` in tests** -- `main.ts` doesn't run in tests, so global pipes (ValidationPipe) must be set manually in the test setup. If you skip this, validation decorators on DTOs won't work. Like needing `$this->withMiddleware()` in Laravel tests.
 - **`request(app.getHttpServer())`** -- Supertest sends HTTP requests to the NestJS app without opening a real port. Like `$this->postJson('/api/auth/register', $data)` in Laravel Feature Tests.
 - **`test.env` in vitest config** -- Environment variables set in `vitest.config.ts` under `test.env`. Runs before any module import, so ConfigModule reads them correctly. Like `.env.testing` in Laravel.
+
+## Step 14: CI + README
+
+- **GitHub Actions** -- CI/CD service built into GitHub. A YAML file in `.github/workflows/` defines jobs that run on push/PR. Like setting up a `.gitlab-ci.yml` or a Jenkins pipeline. Each `step` is a command.
+- **`actions/checkout@v4`** -- Official action that clones the repo into the runner. Every workflow needs this first.
+- **`actions/setup-node@v4`** -- Sets up Node.js with a specific version and optionally caches `npm` dependencies. The `cache: npm` option restores `node_modules` from cache to speed up installs.
+- **`npm ci`** -- Clean install from `package-lock.json`. Faster and more deterministic than `npm install`. Used in CI because it fails on lockfile mismatches instead of silently updating them. Like `composer install --no-interaction --prefer-dist`.
+- **CI environment variables** -- Defined at the workflow `env:` level so all steps share them. The database URL points to a fake host (tests mock Prisma anyway). The JWT secret just needs to pass Joi validation (min 32 chars).
