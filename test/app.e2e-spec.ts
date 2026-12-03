@@ -27,10 +27,12 @@ describe('AppController (e2e)', () => {
     await app.close();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
+  it('/ (GET)', async () => {
+    const res = await request(app.getHttpServer())
       .get('/')
-      .expect(200)
-      .expect('Hello World!');
+      .expect(200);
+
+    expect(res.body).toHaveProperty('name', 'Finance API');
+    expect(res.body).toHaveProperty('docs', '/docs');
   });
 });
