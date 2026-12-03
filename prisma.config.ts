@@ -11,6 +11,8 @@ export default defineConfig({
   // The pooled URL goes through PgBouncer which breaks migration transactions.
   // Like running `php artisan migrate` directly against the DB, not through a pool.
   datasource: {
-    url: env("DATABASE_URL_UNPOOLED") ?? env("DATABASE_URL"),
+    // Use unpooled (direct) connection for migrations if available,
+    // otherwise fall back to DATABASE_URL.
+    url: process.env["DATABASE_URL_UNPOOLED"] ?? env("DATABASE_URL"),
   },
 });
