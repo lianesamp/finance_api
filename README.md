@@ -2,7 +2,7 @@
 
 REST API for personal finance tracking. Built with NestJS 12 + TypeScript + Prisma + PostgreSQL (Neon).
 
-Backend for the [Finance Dashboard](https://github.com/lianesamp/finance_api) Angular app (Day 3 portfolio project).
+Backend for the Finance Dashboard Angular app.
 
 <!-- ![Screenshot](docs/screenshot.png) -->
 <!-- **Live:** [https://finance-api.example.com](https://finance-api.example.com) -->
