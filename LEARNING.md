@@ -118,3 +118,14 @@
 - **`prisma migrate deploy`** -- Runs pending migrations without generating new ones. Used in production/Docker. `migrate dev` is for development (generates + applies). Like `php artisan migrate --force` in production vs `artisan make:migration` in dev.
 - **`.dockerignore`** -- Files excluded from the Docker build context. Like `.gitignore` but for Docker. Prevents `node_modules`, `.env`, and `.git` from being sent to the Docker daemon.
 - **`USER node`** -- Runs the container as a non-root user. A security best practice. Like running Laravel as `www-data` instead of `root`.
+
+## Step 13: Tests (Unit + E2e)
+
+- **`Test.createTestingModule()`** -- Creates a NestJS module for testing. You pass providers/imports, then `.compile()` it. Like building a fresh Laravel app with `Mockery` bindings for each test.
+- **`vi.fn()`** -- Vitest's mock function. Creates a spy you can program with `.mockResolvedValue()` and inspect with `.toHaveBeenCalledWith()`. Like `Mockery::mock()->shouldReceive('findByEmail')->andReturn(...)` in Laravel.
+- **Unit test vs e2e test** -- Unit tests mock all dependencies (DB, JWT) and test one class in isolation. E2e tests boot the full app module with Supertest and test the HTTP layer end-to-end. Like Laravel Unit Tests (`TestCase`) vs Feature Tests (`$this->postJson()`).
+- **`overrideProvider(X).useValue(mock)`** -- Replaces a real provider with a mock in the test module. Used to swap PrismaService with an in-memory fake. Like binding a mock in Laravel's container: `$this->app->instance(UserRepo::class, $mock)`.
+- **`useExisting` vs `useClass` for APP_GUARD** -- `{ provide: APP_GUARD, useClass: ThrottlerGuard }` can't be overridden in tests. Changing to `useExisting` (with ThrottlerGuard as a separate provider) lets tests swap it via `.overrideProvider(ThrottlerGuard)`.
+- **`app.useGlobalPipes()` in tests** -- `main.ts` doesn't run in tests, so global pipes (ValidationPipe) must be set manually in the test setup. If you skip this, validation decorators on DTOs won't work. Like needing `$this->withMiddleware()` in Laravel tests.
+- **`request(app.getHttpServer())`** -- Supertest sends HTTP requests to the NestJS app without opening a real port. Like `$this->postJson('/api/auth/register', $data)` in Laravel Feature Tests.
+- **`test.env` in vitest config** -- Environment variables set in `vitest.config.ts` under `test.env`. Runs before any module import, so ConfigModule reads them correctly. Like `.env.testing` in Laravel.

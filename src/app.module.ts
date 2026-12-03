@@ -46,10 +46,15 @@ import { StatsModule } from './stats/stats.module.js';
      * APP_GUARD registers a guard globally (every route, every module).
      * Like adding middleware to the global $middleware array in Laravel's
      * app/Http/Kernel.php.
+     *
+     * We register ThrottlerGuard as its own provider, then reference it
+     * with useExisting. This lets tests override ThrottlerGuard with a
+     * stub via .overrideProvider(ThrottlerGuard).useValue(...).
      */
+    ThrottlerGuard,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useExisting: ThrottlerGuard,
     },
   ],
 })
