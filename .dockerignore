@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.local
+.git
+.gitignore
+.vscode
+.claude
+.neon
+*.md
+docker-compose.yml
+Dockerfile
+coverage
+.agents

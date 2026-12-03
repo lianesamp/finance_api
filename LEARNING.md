@@ -108,3 +108,13 @@
 - **`@nestjs/throttler` / `ThrottlerModule`** -- Rate limiting. `ttl: 60000, limit: 60` = 60 requests per 60 seconds per IP. Like `Route::middleware('throttle:60,1')` in Laravel.
 - **`APP_GUARD`** -- A special NestJS token that registers a guard globally for every route. `{ provide: APP_GUARD, useClass: ThrottlerGuard }` applies rate limiting everywhere. Like adding `throttle` to the `$middleware` array in `app/Http/Kernel.php`.
 - **NestJS request lifecycle** -- The order: Middleware → Guards → Interceptors → Pipes → Controller → Interceptors → Exception Filters. Helmet runs as middleware (first), ThrottlerGuard as a guard (second), ValidationPipe as a pipe (fourth). Like Laravel's middleware stack + Form Request + exception handler, but more explicit layers.
+
+## Step 12: Docker Compose
+
+- **Multi-stage Dockerfile** -- Two `FROM` stages: `build` (install all deps + compile TS) and `production` (copy only compiled JS + prod deps). The final image is smaller and has no devDependencies. Like having separate `composer install --no-dev` and `artisan optimize` stages.
+- **`npm ci`** -- Clean install from `package-lock.json` (deterministic). `--omit=dev` skips devDependencies in the prod stage. Like `composer install --no-dev --prefer-dist`.
+- **`docker-compose.yml`** -- Declares services (Postgres + API) and their relationships. `docker compose up` starts everything. Like Laravel Sail's `docker-compose.yml`.
+- **`depends_on` + `healthcheck`** -- Ensures the API container waits until Postgres is ready. `pg_isready` checks if Postgres accepts connections. Like Sail's `depends_on` with health conditions.
+- **`prisma migrate deploy`** -- Runs pending migrations without generating new ones. Used in production/Docker. `migrate dev` is for development (generates + applies). Like `php artisan migrate --force` in production vs `artisan make:migration` in dev.
+- **`.dockerignore`** -- Files excluded from the Docker build context. Like `.gitignore` but for Docker. Prevents `node_modules`, `.env`, and `.git` from being sent to the Docker daemon.
+- **`USER node`** -- Runs the container as a non-root user. A security best practice. Like running Laravel as `www-data` instead of `root`.

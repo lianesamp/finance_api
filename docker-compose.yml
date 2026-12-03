@@ -1,0 +1,52 @@
+# ───────────────────────────────────────────────
+# Docker Compose for local development
+#
+# Like Laravel Sail — spins up Postgres + the API
+# with one command: docker compose up
+#
+# For production, use Neon (cloud Postgres) instead
+# of the local container.
+# ───────────────────────────────────────────────
+
+services:
+  # ── PostgreSQL ────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: finance_local
+      POSTGRES_DB: finance_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U finance -d finance_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── NestJS API ────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgresql://finance:finance_local@postgres:5432/finance_db?schema=public
+      JWT_SECRET: docker-local-dev-secret-change-me-in-prod-32chars!!
+      JWT_EXPIRES_IN: 7d
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:4200
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Run migrations before starting the app
+    command: >
+      sh -c "npx prisma migrate deploy && node dist/main.js"
+
+volumes:
+  pgdata:
