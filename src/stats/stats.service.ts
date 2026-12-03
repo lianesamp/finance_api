@@ -84,7 +84,7 @@ export class StatsService {
           amount: s._sum.amount ?? 0,
         };
       })
-      .sort((a, b) => b.amount - a.amount);
+      .sort((a: { amount: number }, b: { amount: number }) => b.amount - a.amount);
   }
 
   /**
