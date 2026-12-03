@@ -16,7 +16,21 @@ async function bootstrap() {
    * Like Laravel's \Illuminate\Http\Middleware\SetCacheHeaders
    * and secure-headers middleware combined.
    */
-  app.use(helmet());
+  app.use(
+    helmet({
+      // Relax CSP for the Swagger UI page, which loads inline scripts
+      // and stylesheets from cdn.jsdelivr.net. Without this, Helmet's
+      // default Content-Security-Policy blocks Swagger's assets.
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'", 'cdn.jsdelivr.net'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'cdn.jsdelivr.net'],
+          imgSrc: ["'self'", 'data:', 'cdn.jsdelivr.net'],
+        },
+      },
+    }),
+  );
 
   /**
    * CORS — controls which origins can call the API from a browser.
