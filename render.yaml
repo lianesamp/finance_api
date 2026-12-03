@@ -1,0 +1,32 @@
+# Render Blueprint — Infrastructure as Code
+#
+# Render reads this file and auto-configures the service.
+# Like a simpler version of docker-compose but for Render's cloud.
+#
+# How to use:
+# 1. Go to https://dashboard.render.com/new/blueprint
+# 2. Connect your GitHub repo
+# 3. Render reads this file and creates the service
+#
+# Or create a "Web Service" manually with the settings below.
+
+services:
+  - type: web
+    name: finance-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npx prisma migrate deploy && node dist/main.js
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false # You'll set this manually in the dashboard
+      - key: JWT_SECRET
+        generateValue: true # Render generates a random value
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: PORT
+        value: 3000
+      - key: CORS_ORIGIN
+        value: http://localhost:4200
